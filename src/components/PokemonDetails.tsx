@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router";
 import { getPokemonDetails } from "../api";
+import Skeleton from "./Skeleton";
 
 type Props = {
   name: string;
@@ -8,7 +9,14 @@ type Props = {
 
 export default function PokemonDetails({ name }: Props) {
   const url = `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name)}`;
-  const { search } = useLocation();
+  const { state }: { state: unknown } = useLocation();
+  const listSearch =
+    state &&
+    typeof state === "object" &&
+    "listSearch" in state &&
+    typeof state.listSearch === "string"
+      ? state.listSearch
+      : "";
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["pokemon", url],
     queryFn: () => getPokemonDetails(url),
@@ -16,10 +24,21 @@ export default function PokemonDetails({ name }: Props) {
 
   return (
     <main className="mx-auto flex h-dvh w-full max-w-xl flex-col p-4 text-left">
-      <Link to={`/pokedex${search}`} className="self-start rounded bg-zinc-800 px-4 py-2 text-white">
+      <Link to={`/pokedex${listSearch}`} className="self-start rounded bg-zinc-800 px-4 py-2 text-white">
         Return to Pokédex
       </Link>
-      {isPending && <p className="mt-4">Loading Pokemon details...</p>}
+      {isPending && (
+        <div role="status" className="mt-4 min-h-0 rounded-xl bg-zinc-900 p-4">
+          <span className="sr-only">Loading Pokemon details...</span>
+          <div className="flex flex-col gap-2 text-zinc-700">
+            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="h-[min(12rem,20dvh)] w-[min(12rem,20dvh)]" />
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} className="h-4 w-3/4" />
+            ))}
+          </div>
+        </div>
+      )}
       {isError && <p className="mt-4">Could not load Pokemon: {error.message}</p>}
       {data && (
         <div className="mt-4 min-h-0 rounded-xl bg-zinc-900 p-4 text-white">

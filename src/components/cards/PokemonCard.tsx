@@ -14,7 +14,8 @@ export default function PokemonCard({ pokemon, offset }: Props) {
 
   return (
     <Link
-      to={`/pokedex/${encodeURIComponent(pokemon.name)}?offset=${offset}`}
+      to={`/pokedex/${encodeURIComponent(pokemon.name)}`}
+      state={{ listSearch: `?offset=${offset}` }}
       className="block h-full min-h-0 rounded-xl hover:ring-2 hover:ring-violet-400 motion-safe:transition motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
     >
       <Card title={pokemon.name}>

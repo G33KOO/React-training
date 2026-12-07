@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getPokemons } from "../api";
 import PokemonCard from "./cards/PokemonCard";
+import Skeleton from "./Skeleton";
 
 const CARD_WIDTH = 256;
 const CARD_HEIGHT = 260;
@@ -59,6 +60,21 @@ export default function PokemonList() {
         ref={gridRef}
         className="flex h-full min-h-0 w-full flex-wrap content-center justify-center gap-[16px]"
       >
+        {isPending && size.width > 0 && size.height > 0 &&
+          Array.from({ length: limit }, (_, index) => (
+            <div
+              key={index}
+              aria-hidden="true"
+              className="flex shrink-0 flex-col items-center gap-2 overflow-hidden rounded-xl bg-zinc-900 p-3 text-zinc-700"
+              style={{
+                width: Math.min(CARD_WIDTH, size.width),
+                height: Math.min(CARD_HEIGHT, size.height),
+              }}
+            >
+              <Skeleton className="h-7 w-2/3 shrink-0" />
+              <Skeleton className="h-36 min-h-0 w-36 max-w-full" />
+            </div>
+          ))}
         {data?.results.map((pokemon) => (
           <div
             key={pokemon.url}

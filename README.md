@@ -6,6 +6,9 @@ the cache. The Pokédex is available at `/pokedex`, with Pokémon details at
 `/pokedex/:name`; `/` redirects to the list.
 Production hosting must serve `index.html` for client-side routes.
 
+Use `Skeleton` with Tailwind size and text-color classes for loading placeholders.
+Skeletons are decorative; provide a separate accessible loading message.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

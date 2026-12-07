@@ -13,6 +13,22 @@ function NotFound() {
 
 function PokemonDetailsRoute() {
   const { name } = useParams();
+  const { pathname, search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  const offset = params.get("offset");
+
+  if (offset !== null) {
+    params.delete("offset");
+    const listSearch = new URLSearchParams({ offset }).toString();
+    return (
+      <Navigate
+        to={{ pathname, search: params.toString(), hash }}
+        state={{ listSearch: `?${listSearch}` }}
+        replace
+      />
+    );
+  }
+
   return name ? <PokemonDetails name={name} /> : <NotFound />;
 }
 
