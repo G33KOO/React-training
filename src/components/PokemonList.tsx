@@ -12,7 +12,7 @@ export default function PokemonList() {
   if (isError) return <p>Could not load Pokemon: {error.message}</p>;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="grid grid-cols-[repeat(auto-fit,16rem)] justify-center gap-4 p-4">
       {data.map((pokemon) => (
         <PokemonCard key={pokemon.url} pokemon={pokemon} />
       ))}
