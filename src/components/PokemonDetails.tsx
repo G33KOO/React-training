@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation } from "react-router";
 import { getPokemonDetails } from "../api";
 
 type Props = {
@@ -7,24 +8,25 @@ type Props = {
 
 export default function PokemonDetails({ name }: Props) {
   const url = `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name)}`;
+  const { search } = useLocation();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["pokemon", url],
     queryFn: () => getPokemonDetails(url),
   });
 
   return (
-    <main className="mx-auto w-full max-w-xl p-4 text-left">
-      <a href="/" className="inline-block rounded bg-zinc-800 px-4 py-2 text-white">
+    <main className="mx-auto flex h-dvh w-full max-w-xl flex-col p-4 text-left">
+      <Link to={`/pokedex${search}`} className="self-start rounded bg-zinc-800 px-4 py-2 text-white">
         Return to Pokédex
-      </a>
+      </Link>
       {isPending && <p className="mt-4">Loading Pokemon details...</p>}
       {isError && <p className="mt-4">Could not load Pokemon: {error.message}</p>}
       {data && (
-        <div className="mt-4 rounded-xl bg-zinc-900 p-4 text-white">
+        <div className="mt-4 min-h-0 rounded-xl bg-zinc-900 p-4 text-white">
           <h1 className="text-3xl font-semibold capitalize">{data.name}</h1>
           {data.sprites.front_default ? (
             <img
-              className="h-48 w-48"
+              className="h-[min(12rem,20dvh)] w-[min(12rem,20dvh)] object-contain"
               src={data.sprites.front_default}
               alt={data.name}
             />

@@ -7,6 +7,11 @@ export const PokemonSchema = z.object({
 export const PokemonListSchema = z.array(PokemonSchema);
 export type Pokemon = z.infer<typeof PokemonSchema>;
 
+export const PokemonListResponseSchema = z.object({
+  count: z.number().int().nonnegative(),
+  results: PokemonListSchema,
+});
+
 export const PokemonDetailsSchema = z.object({
   id: z.number(),
   name: z.string(),

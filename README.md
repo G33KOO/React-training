@@ -1,5 +1,11 @@
 # React + TypeScript + Vite
 
+Pokémon queries are cached in memory for the lifetime of the app, including
+navigation between list pages and Pokémon details. Reloading the page clears
+the cache. The Pokédex is available at `/pokedex`, with Pokémon details at
+`/pokedex/:name`; `/` redirects to the list.
+Production hosting must serve `index.html` for client-side routes.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

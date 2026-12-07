@@ -7,9 +7,9 @@ type Props = {
 
 export default function Card({ children, title }: Props) {
   return (
-    <div className="p-4 rounded-xl bg-zinc-900 shadow-md flex flex-col gap-4 text-center">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <div>{children}</div>
+    <div className="flex h-full min-h-0 flex-col gap-2 overflow-hidden rounded-xl bg-zinc-900 p-3 text-center shadow-md">
+      <h2 className="truncate text-xl font-semibold">{title}</h2>
+      <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
     </div>
   );
 }

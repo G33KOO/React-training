@@ -1,37 +1,34 @@
-import { useQuery } from "@tanstack/react-query";
-import { getPokemonDetails } from "../../api";
+import { useState } from "react";
+import { Link } from "react-router";
 import type { Pokemon } from "../../schemas/pokemonListSchemas";
 import Card from "./Card";
 
 type Props = {
   pokemon: Pokemon;
+  offset: number;
 };
 
-export default function PokemonCard({ pokemon }: Props) {
-  const { data, isPending, isError, error } = useQuery({
-    queryKey: ["pokemon", pokemon.url],
-    queryFn: () => getPokemonDetails(pokemon.url),
-  });
+export default function PokemonCard({ pokemon, offset }: Props) {
+  const [imageError, setImageError] = useState(false);
+  const id = pokemon.url.match(/\/pokemon\/(\d+)\/?$/)?.[1];
 
   return (
-    <a
-      href={`/pokemon/${encodeURIComponent(pokemon.name)}`}
-      className="block rounded-xl hover:ring-2 hover:ring-violet-400 motion-safe:transition motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+    <Link
+      to={`/pokedex/${encodeURIComponent(pokemon.name)}?offset=${offset}`}
+      className="block h-full min-h-0 rounded-xl hover:ring-2 hover:ring-violet-400 motion-safe:transition motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
     >
       <Card title={pokemon.name}>
-        {isPending && <p>Loading image...</p>}
-        {isError && <p>Could not load image: {error.message}</p>}
-        {data &&
-          (data.sprites.front_default ? (
-            <img
-              className="mx-auto h-36 w-36"
-              src={data.sprites.front_default}
-              alt={pokemon.name}
-            />
-          ) : (
-            <p>No image available.</p>
-          ))}
+        {id && !imageError ? (
+          <img
+            className="mx-auto h-36 max-h-full w-36 max-w-full object-contain"
+            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
+            alt={pokemon.name}
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <p>Image unavailable.</p>
+        )}
       </Card>
-    </a>
+    </Link>
   );
 }

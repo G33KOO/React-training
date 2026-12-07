@@ -1,21 +1,94 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { getPokemons } from "../api";
 import PokemonCard from "./cards/PokemonCard";
 
+const CARD_WIDTH = 256;
+const CARD_HEIGHT = 260;
+const GAP = 16;
+
 export default function PokemonList() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [searchParams] = useSearchParams();
+  const offsetParam = searchParams.get("offset");
+  const parsedOffset = Number(offsetParam);
+  const invalidOffset =
+    offsetParam !== null &&
+    (!/^\d+$/.test(offsetParam) || !Number.isSafeInteger(parsedOffset));
+  const offset = offsetParam === null || invalidOffset ? 0 : parsedOffset;
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+    });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
+
+  const columns = Math.max(1, Math.floor((size.width + GAP) / (CARD_WIDTH + GAP)));
+  const rows = Math.max(1, Math.floor((size.height + GAP) / (CARD_HEIGHT + GAP)));
+  const limit = columns * rows;
   const { data, isPending, isError, error } = useQuery({
-    queryKey: ["pokemons"],
-    queryFn: () => getPokemons({ limit: 100, offset: 0 }),
+    queryKey: ["pokemons", limit, offset],
+    queryFn: () => getPokemons({ limit, offset }),
+    enabled: size.width > 0 && size.height > 0,
   });
 
-  if (isPending) return <p>Loading Pokemon...</p>;
-  if (isError) return <p>Could not load Pokemon: {error.message}</p>;
+  const arrowClass =
+    "flex h-12 w-full items-center justify-center rounded text-3xl text-violet-400";
+  const activeArrowClass = `${arrowClass} hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-violet-400`;
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,16rem)] justify-center gap-4 p-4">
-      {data.map((pokemon) => (
-        <PokemonCard key={pokemon.url} pokemon={pokemon} />
-      ))}
-    </div>
+    <main className="grid h-dvh min-h-0 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-2 p-2">
+      <h1 className="col-span-3 text-center text-2xl font-bold">POKEDEX</h1>
+      <nav aria-label="Previous page">
+        {offset > 0 ? (
+          <Link className={activeArrowClass} to={`/pokedex?offset=${Math.max(0, offset - limit)}`} aria-label="Previous page">
+            &#8249;
+          </Link>
+        ) : (
+          <span className={`${arrowClass} opacity-30`} aria-hidden="true">&#8249;</span>
+        )}
+      </nav>
+      <div
+        ref={gridRef}
+        className="flex h-full min-h-0 w-full flex-wrap content-center justify-center gap-[16px]"
+      >
+        {data?.results.map((pokemon) => (
+          <div
+            key={pokemon.url}
+            className="shrink-0"
+            style={{
+              width: Math.min(CARD_WIDTH, size.width),
+              height: Math.min(CARD_HEIGHT, size.height),
+            }}
+          >
+            <PokemonCard pokemon={pokemon} offset={offset} />
+          </div>
+        ))}
+      </div>
+      <nav aria-label="Next page">
+        {data && offset + data.results.length < data.count && data.results.length > 0 ? (
+          <Link className={activeArrowClass} to={`/pokedex?offset=${offset + limit}`} aria-label="Next page">
+            &#8250;
+          </Link>
+        ) : (
+          <span className={`${arrowClass} opacity-30`} aria-hidden="true">&#8250;</span>
+        )}
+      </nav>
+      <div className="col-span-3 text-center text-sm" aria-live="polite">
+        {invalidOffset && "Invalid page offset; showing the first page. "}
+        {isPending && "Loading Pokemon..."}
+        {isError && `Could not load Pokemon: ${error.message}`}
+        {data && (data.results.length > 0
+          ? `Showing ${offset + 1}–${offset + data.results.length} of ${data.count}`
+          : "No Pokemon on this page.")}
+      </div>
+    </main>
   );
 }

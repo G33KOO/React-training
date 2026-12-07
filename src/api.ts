@@ -1,6 +1,6 @@
 import {
   PokemonDetailsSchema,
-  PokemonListSchema,
+  PokemonListResponseSchema,
 } from "./schemas/pokemonListSchemas";
 
 export async function getPokemons({
@@ -13,9 +13,12 @@ export async function getPokemons({
   const result = await fetch(
     `https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=${offset}`,
   );
+  if (!result.ok) {
+    throw new Error(`Failed to load Pokemon list (${result.status})`);
+  }
 
   const data = await result.json();
-  return PokemonListSchema.parse(data.results);
+  return PokemonListResponseSchema.parse(data);
 }
 
 export async function getPokemonDetails(url: string) {
