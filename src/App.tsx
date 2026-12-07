@@ -1,5 +1,7 @@
+import PokemonList from "./components/PokemonList";
+
 function App() {
-  return <div className="size-32 bg-red-500"></div>;
+  return <PokemonList />;
 }
 
 export default App;
