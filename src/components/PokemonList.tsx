@@ -9,16 +9,24 @@ const getSpriteUrl = (pokemonUrl: string) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonUrl.match(/(\d+)\/?$/)?.[1]}.png`;
 
 export default function PokemonList() {
-  const { data, isPending, isError, error, hasNextPage, isFetching, fetchNextPage } =
-    useInfiniteQuery({
-      queryKey: ["pokemons"],
-      queryFn: ({ pageParam }) => getPokemons({ limit: PAGE_SIZE, offset: pageParam }),
-      initialPageParam: 0,
-      getNextPageParam: (lastPage, pages) => {
-        const loaded = pages.length * PAGE_SIZE;
-        return loaded < lastPage.count ? loaded : undefined;
-      },
-    });
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    hasNextPage,
+    isFetching,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["pokemons"],
+    queryFn: ({ pageParam }) =>
+      getPokemons({ limit: PAGE_SIZE, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) => {
+      const loaded = pages.length * PAGE_SIZE;
+      return loaded < lastPage.count ? loaded : undefined;
+    },
+  });
 
   const lastItemRef = useOnVisible(() => {
     if (hasNextPage && !isFetching) void fetchNextPage();
@@ -48,7 +56,7 @@ export default function PokemonList() {
               <img
                 className="h-14 w-14 object-contain"
                 src={getSpriteUrl(pokemon.url)}
-                alt=""
+                alt={pokemon.name}
                 loading="lazy"
               />
               {pokemon.name}

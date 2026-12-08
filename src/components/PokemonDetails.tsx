@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPokemonDetails } from "../api";
+import FavoriteControls from "./FavoriteControls";
 
 type Props = {
   name?: string;
@@ -46,6 +47,7 @@ export default function PokemonDetails({ name }: Props) {
           {name && isPending && "Loading Pokemon details..."}
           {isError && `Could not load Pokemon: ${error.message}`}
         </p>
+        {data && <FavoriteControls key={data.name} name={data.name} />}
       </div>
     </aside>
   );
