@@ -1,64 +1,52 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation } from "react-router";
 import { getPokemonDetails } from "../api";
-import Skeleton from "./Skeleton";
 
 type Props = {
-  name: string;
+  name?: string;
 };
 
+const PLACEHOLDER = "—";
+
 export default function PokemonDetails({ name }: Props) {
-  const url = `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name)}`;
-  const { state }: { state: unknown } = useLocation();
-  const listSearch =
-    state &&
-    typeof state === "object" &&
-    "listSearch" in state &&
-    typeof state.listSearch === "string"
-      ? state.listSearch
-      : "";
   const { data, isPending, isError, error } = useQuery({
-    queryKey: ["pokemon", url],
-    queryFn: () => getPokemonDetails(url),
+    queryKey: ["pokemon", name],
+    queryFn: () => getPokemonDetails(name!),
+    enabled: Boolean(name),
   });
 
+  const image = data?.sprites.front_default;
+  const rows = [
+    ["Number", data?.id],
+    ["Height", data && `${data.height / 10} m`],
+    ["Weight", data && `${data.weight / 10} kg`],
+    ["Types", data?.types.map(({ type }) => type.name).join(", ")],
+    ["Abilities", data?.abilities.map(({ ability }) => ability.name).join(", ")],
+  ];
+
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-xl flex-col p-4 text-left">
-      <Link to={`/pokedex${listSearch}`} className="self-start rounded bg-zinc-800 px-4 py-2 text-white">
-        Return to Pokédex
-      </Link>
-      {isPending && (
-        <div role="status" className="mt-4 min-h-0 rounded-xl bg-zinc-900 p-4">
-          <span className="sr-only">Loading Pokemon details...</span>
-          <div className="flex flex-col gap-2 text-zinc-700">
-            <Skeleton className="h-9 w-1/2" />
-            <Skeleton className="h-[min(12rem,20dvh)] w-[min(12rem,20dvh)]" />
-            {Array.from({ length: 5 }, (_, index) => (
-              <Skeleton key={index} className="h-4 w-3/4" />
-            ))}
-          </div>
-        </div>
-      )}
-      {isError && <p className="mt-4">Could not load Pokemon: {error.message}</p>}
-      {data && (
-        <div className="mt-4 min-h-0 rounded-xl bg-zinc-900 p-4 text-white">
-          <h1 className="text-3xl font-semibold capitalize">{data.name}</h1>
-          {data.sprites.front_default ? (
-            <img
-              className="h-[min(12rem,20dvh)] w-[min(12rem,20dvh)] object-contain"
-              src={data.sprites.front_default}
-              alt={data.name}
-            />
-          ) : (
-            <p>No image available.</p>
-          )}
-          <p>Number: {data.id}</p>
-          <p>Height: {data.height / 10} m</p>
-          <p>Weight: {data.weight / 10} kg</p>
-          <p>Types: {data.types.map(({ type }) => type.name).join(", ")}</p>
-          <p>Abilities: {data.abilities.map(({ ability }) => ability.name).join(", ")}</p>
-        </div>
-      )}
-    </main>
+    <aside aria-label="Pokémon details" className="shrink-0 p-2 sm:h-full sm:w-1/2 sm:overflow-y-auto sm:p-4">
+      <div className="rounded-xl bg-zinc-900 p-4 sm:h-full">
+        <h2 className="text-3xl font-semibold capitalize">
+          {data?.name ?? PLACEHOLDER}
+        </h2>
+        {image ? (
+          <img className="h-20 w-20 object-contain sm:h-64 sm:w-64" src={image} alt={data.name} />
+        ) : (
+          <div className="h-20 w-20 sm:h-64 sm:w-64" role="img" aria-label="No image available" />
+        )}
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          {rows.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-zinc-400">{label}</dt>
+              <dd className="capitalize">{value ?? PLACEHOLDER}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-2 text-sm" aria-live="polite">
+          {name && isPending && "Loading Pokemon details..."}
+          {isError && `Could not load Pokemon: ${error.message}`}
+        </p>
+      </div>
+    </aside>
   );
 }

@@ -21,8 +21,10 @@ export async function getPokemons({
   return PokemonListResponseSchema.parse(data);
 }
 
-export async function getPokemonDetails(url: string) {
-  const result = await fetch(url);
+export async function getPokemonDetails(name: string) {
+  const result = await fetch(
+    `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name)}`,
+  );
   if (!result.ok) {
     throw new Error(`Failed to load Pokemon details (${result.status})`);
   }
