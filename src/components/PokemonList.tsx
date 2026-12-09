@@ -1,12 +1,9 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { NavLink } from "react-router";
 import { getPokemons } from "../api";
 import { useOnVisible } from "../hooks/useOnVisible";
+import PokemonListRow from "./PokemonListRow";
 
 const PAGE_SIZE = 20;
-
-const getSpriteUrl = (pokemonUrl: string) =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonUrl.match(/(\d+)\/?$/)?.[1]}.png`;
 
 export default function PokemonList() {
   const {
@@ -41,27 +38,11 @@ export default function PokemonList() {
     >
       <ul className="divide-y divide-zinc-700">
         {pokemons.map((pokemon, index) => (
-          <li
+          <PokemonListRow
             key={pokemon.name}
+            pokemon={pokemon}
             ref={index === pokemons.length - 1 ? lastItemRef : undefined}
-          >
-            <NavLink
-              to={`/pokedex/${encodeURIComponent(pokemon.name)}`}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-1 capitalize hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-violet-400 ${
-                  isActive ? "bg-zinc-800 text-violet-400" : ""
-                }`
-              }
-            >
-              <img
-                className="h-14 w-14 object-contain"
-                src={getSpriteUrl(pokemon.url)}
-                alt={pokemon.name}
-                loading="lazy"
-              />
-              {pokemon.name}
-            </NavLink>
-          </li>
+          ></PokemonListRow>
         ))}
       </ul>
       <p className="p-4 text-center text-sm" aria-live="polite">
